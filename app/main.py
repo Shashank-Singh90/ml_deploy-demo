@@ -219,6 +219,15 @@ def predict():
         return jsonify(result), 200
         
     except Exception as e:
+        if "not in index" in str(e) or "Missing feature" in str(e):
+            logger.error(f"Prediction error: Missing feature {str(e)}")
+            iot_errors_total.labels(error_type="MissingFeature").inc()
+            return jsonify({
+                "error": "Missing feature in input data",
+                "message": f"Feature {str(e)} is missing.",
+                "timestamp": datetime.now().isoformat()
+            }), 400
+
         logger.error(f"Prediction error: {str(e)}")
         logger.error(traceback.format_exc())
         iot_errors_total.labels(error_type="PredictionError").inc()
